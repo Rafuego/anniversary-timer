@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Together Since</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --ink: #1a1a1a;
+    --muted: #8a8580;
+    --accent: #c4513a;
+    --line: #e8e4dd;
+  }
+
+  [data-theme="dark"] {
+    --bg: #14130f;
+    --ink: #f4f1ea;
+    --muted: #807a72;
+    --accent: #d96a52;
+    --line: #2a2823;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  .stage {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    position: relative;
+  }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .label::before, .label::after {
+    content: "";
+    height: 1px;
+    width: 24px;
+    background: var(--line);
+  }
+
+  .title {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(20px, 3.4vw, 32px);
+    letter-spacing: -0.01em;
+    margin-bottom: 36px;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 90%;
+  }
+
+  .countup {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(16px, 3vw, 40px);
+    margin-bottom: 32px;
+  }
+
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 64px;
+  }
+
+  .number {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(44px, 8vw, 84px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .unit-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+
+  .start-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    width: clamp(180px, 30vw, 280px);
+    text-align: center;
+  }
+
+  .ornament {
+    position: absolute;
+    color: var(--accent);
+    opacity: 0.4;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 18px;
+    user-select: none;
+  }
+
+  .ornament-tl { top: 24px; left: 28px; }
+  .ornament-br { bottom: 24px; right: 28px; }
+
+  @media (max-width: 480px) {
+    .countup { gap: 14px; }
+    .unit { min-width: 50px; }
+    .ornament { font-size: 14px; }
+    .ornament-tl { top: 16px; left: 18px; }
+    .ornament-br { bottom: 16px; right: 18px; }
+  }
+
+  @media (max-height: 280px) {
+    .label, .start-date { display: none; }
+    .title { margin-bottom: 16px; font-size: clamp(14px, 2.5vw, 20px); }
+    .countup { margin-bottom: 0; }
+    .ornament { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <span class="ornament ornament-tl">❋</span>
+    <span class="ornament ornament-br">❋</span>
+
+    <div class="label" id="label">Together Since</div>
+    <h1 class="title" id="title">July 11, 2025</h1>
+
+    <div class="countup" id="countup">
+      <div class="unit">
+        <div class="number" id="days">000</div>
+        <div class="unit-label">Days</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="hours">00</div>
+        <div class="unit-label">Hours</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="minutes">00</div>
+        <div class="unit-label">Minutes</div>
+      </div>
+      <div class="unit">
+        <div class="number" id="seconds">00</div>
+        <div class="unit-label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="start-date" id="startDate"></div>
+  </div>
+
+<script>
+  // Read configuration from URL parameters (all optional)
+  const params = new URLSearchParams(window.location.search);
+
+  // Default start: July 11, 2025 at midnight local time
+  const startDateStr = params.get('date') || '2025-07-11';
+  const label = params.get('label') || 'Together Since';
+  const theme = params.get('theme') || 'light';
+  const accent = params.get('accent');
+
+  // Parse start date — supports YYYY-MM-DD (anchored at local midnight) or full ISO
+  let startDate;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(startDateStr)) {
+    const [y, m, d] = startDateStr.split('-').map(Number);
+    startDate = new Date(y, m - 1, d, 0, 0, 0);
+  } else {
+    startDate = new Date(startDateStr);
+    if (isNaN(startDate.getTime())) {
+      startDate = new Date(2025, 6, 11, 0, 0, 0);
+    }
+  }
+
+  // Apply theme + accent
+  if (theme === 'dark') document.body.setAttribute('data-theme', 'dark');
+  if (accent) document.documentElement.style.setProperty('--accent', '#' + accent.replace('#', ''));
+
+  document.getElementById('label').textContent = label;
+
+  const formattedDate = startDate.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+  // Title shows the date prominently; small caption below repeats it with weekday
+  document.getElementById('title').textContent = startDate.toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+  document.getElementById('startDate').textContent = formattedDate;
+
+  // Override title if user passed one explicitly
+  const customTitle = params.get('title');
+  if (customTitle) document.getElementById('title').textContent = customTitle;
+
+  function pad(n, len = 2) {
+    return String(n).padStart(len, '0');
+  }
+
+  function update() {
+    const now = new Date();
+    const diff = now - startDate;
+
+    // If the start date is in the future, show zeros rather than negatives
+    const elapsed = Math.max(0, diff);
+
+    const days = Math.floor(elapsed / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((elapsed / (1000 * 60)) % 60);
+    const seconds = Math.floor((elapsed / 1000) % 60);
+
+    document.getElementById('days').textContent = pad(days, days >= 100 ? 3 : 2);
+    document.getElementById('hours').textContent = pad(hours);
+    document.getElementById('minutes').textContent = pad(minutes);
+    document.getElementById('seconds').textContent = pad(seconds);
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
